@@ -35,8 +35,44 @@ for(let i=0;i<7;i++){
   assert(game.player.inventory.has(gate.need));
   walk(gate.x,gate.y,true);assert(gate.open);
  }
+ if(i===6){
+  walk(19,7);
+  const e=l.enemies.find(e=>e.boss);
+  for(let n=0;n<40&&e.hp;n++){
+    const p=game.player;
+    p.angle=Math.atan2(e.y-p.y,e.x-p.x);
+    p.pitch=Math.atan2(game.head(e)-game.eye,TK.distance(e,p));
+    game.shoot();
+    for(let j=0;j<5;j++)game.update(.05);
+  }
+  assert(!e.hp);
+ }
  walk(...l.data.exit,true)
 }
 assert(game.won);
 game.start(1);walk(10,7);for(let i=0;i<400;i++)game.update(.05);assert(game.dead);
 console.log("7/7 + gas death passed")
+
+game.start(0);
+const p=game.player,l=game.level,e=l.enemies[0];
+game.shoot();
+assert.equal(e.hp,2);
+assert.equal(game.rounds,7);
+game.shoot();assert.equal(game.rounds,7);
+for(let i=0;i<8;i++)game.update(.05);
+p.pitch=Math.atan2(game.head(e)-game.eye,TK.distance(e,p));
+game.shoot();
+assert.equal(e.hp,0);assert(game.critical);
+game.reload();for(let i=0;i<27;i++)game.update(.05);
+assert.equal(game.rounds,8);assert.equal(game.reserve,22);
+p.pitch=0;
+const behind=l.enemies[1];behind.x=12.5;behind.y=7.5;
+game.shoot();assert.equal(behind.hp,3);
+game.tapes=0;
+for(const i of [0,2,4]){
+ game.start(i);const tape=game.level.loot.find(o=>o.tape);
+ assert(tape&&!game.level.blocked(tape.x,tape.y));
+ Object.assign(game.player,{x:tape.x,y:tape.y});game.update(.04);
+}
+assert.equal(game.tapes,7);
+console.log("Head, body, cooldown, reload, cover and all tapes passed");
